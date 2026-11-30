@@ -88,6 +88,15 @@ tr.total td { font-weight: 500; background: var(--band); }
 .btn { display: inline-block; text-decoration: none; border-radius: 999px; padding: 10px 20px; font-weight: 400; font-size: .95rem; }
 .btn.main { background: var(--ochre-soft); color: var(--ink); }
 .btn.ghost { border: 1px solid #6F665B; color: var(--bg); }
+details.acc { border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
+details.acc summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 18px; }
+details.acc summary::-webkit-details-marker { display: none; }
+details.acc summary::after { content: "+"; font-size: 1.4rem; line-height: 1; color: var(--ochre); flex: none; }
+details.acc[open] summary::after { content: "\2212"; }
+details.acc summary:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; border-radius: 6px; }
+details.acc summary .s { display: grid; gap: 2px; min-width: 0; }
+details.acc .body { padding: 0 18px 18px; display: grid; gap: 14px; }
+details.acc .tablebox { border-radius: 4px; }
 footer { padding-block: 28px 48px; border-top: 1px solid var(--line); font-size: .88rem; color: var(--muted); }
 
 @media (max-width: 700px) {
@@ -220,6 +229,35 @@ footer { padding-block: 28px 48px; border-top: 1px solid var(--line); font-size:
         </table>
       </div>
       <p class="note">All amounts are net: any bank transfer fees or tax deductions are covered on your side.</p>
+      <details class="acc">
+        <summary><span class="s"><h3>Monthly running costs</h3><span class="note">Paid directly by you to each provider, not part of the IDR 28.000.000</span></span></summary>
+        <div class="body">
+          <div class="tablebox">
+            <table>
+              <thead><tr><th>Fixed costs</th><th>How often</th><th class="r">IDR</th></tr></thead>
+              <tbody>
+                <tr><td><b>Shopify Basic</b><p class="sub">Paid yearly: 389.000 a month. Paid monthly: 445.000 a month</p></td><td>Monthly</td><td class="r">389.000–445.000</td></tr>
+                <tr><td><b>Domain</b><p class="sub">For example suncallswim.com</p></td><td>Yearly</td><td class="r">about 250.000</td></tr>
+                <tr><td><b>Stock app</b><p class="sub">Not needed: you switch fabrics and accessories to sold out yourself</p></td><td>&ndash;</td><td class="r">0</td></tr>
+                <tr class="total"><td>About per month</td><td></td><td class="r">410.000–470.000</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="tablebox">
+            <table>
+              <thead><tr><th>Fees per sale</th><th class="r">About</th></tr></thead>
+              <tbody>
+                <tr><td><b>Shopify fee</b><p class="sub">Shopify charges this on every sale when the payment goes through an outside provider like Xendit</p></td><td class="r">2%</td></tr>
+                <tr><td><b>Xendit, QRIS</b><p class="sub">Also how most GoPay customers pay</p></td><td class="r">0,7%</td></tr>
+                <tr><td><b>Xendit, cards</b><p class="sub">Visa, Mastercard</p></td><td class="r">2,9% + 2.000</td></tr>
+                <tr><td><b>Xendit, e-wallets</b><p class="sub">OVO, DANA, ShopeePay</p></td><td class="r">1,5%–4%</td></tr>
+                <tr><td><b>Xendit, bank transfer</b><p class="sub">Virtual account</p></td><td class="r">4.000</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">Example: a IDR 1.000.000 order paid by QRIS costs about IDR 27.000 in fees (Shopify 20.000 + Xendit 7.000). There is no fee when nothing sells. Xendit's rates are set by Xendit and may change. The exact rates are confirmed when your PT PMA is registered.</p>
+        </div>
+      </details>
     </section>
   </div>
 </div>
@@ -241,7 +279,7 @@ footer { padding-block: 28px 48px; border-top: 1px solid var(--line); font-size:
         <h3>Not included</h3>
         <ul class="clean">
           <li>Product photography (your photographer)</li>
-          <li>Monthly running costs, paid directly by you: Shopify Basic from USD 39 a month and a domain around IDR 250.000 a year, plus per-payment fees from Xendit and Shopify's fee for outside payment providers (around 2% on Basic)</li>
+          <li>Monthly running costs, paid directly by you: about IDR 410.000–470.000 a month plus fees per sale (see Monthly running costs above)</li>
           <li>New features after the design is approved, quoted separately</li>
         </ul>
       </div>
