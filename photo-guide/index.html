@@ -44,6 +44,10 @@ ul.clean li::marker { color: var(--ochre); }
 .date b { font-family: var(--display); font-size: 1.5rem; font-weight: 400; color: var(--ochre); font-variant-numeric: tabular-nums; }
 .tree { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85rem; line-height: 1.75; background: var(--band); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; overflow-x: auto; white-space: pre; margin: 0; }
 code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em; background: var(--ochre-soft); padding: 1px 6px; border-radius: 4px; word-break: break-word; }
+.preview { display: block; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
+.preview img { display: block; width: 100%; height: auto; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: var(--ink); color: #fff; text-decoration: none; font-weight: 500; justify-self: start; }
+.btn:focus-visible, .preview:focus-visible { outline: 2px solid var(--ochre); outline-offset: 3px; }
 footer { padding-block: 24px 48px; border-top: 1px solid var(--line); font-size: .9rem; color: var(--muted); }
 </style>
 
@@ -60,6 +64,14 @@ footer { padding-block: 24px 48px; border-top: 1px solid var(--line); font-size:
       <div class="date"><b>10 Dec</b><span>Test photos: 1 top and 1 bottom (front and back), plus 2 fabrics (one plain, one print). I check them in the builder first</span></div>
       <div class="date"><b>19 Dec</b><span>All photos and the final price list</span></div>
     </div>
+  </section>
+
+  <section>
+    <h2>What the builder will look like</h2>
+    <p>Customers design the <b>front and the back</b>: pick the shape, fabric and strings, then tap the bikini to add beads, rhinestones and charms. Your photos replace these drawn shapes.</p>
+    <a class="preview" href="../builder-preview/"><img src="builder-preview.jpg" width="1200" height="930" alt="Builder preview: a seablue bandeau and bottom shown from the front and the back, with pearl beads on the front and rhinestones and gold charms on the back"></a>
+    <a class="btn" href="../builder-preview/">Try the preview</a>
+    <p class="lead">It is a first draft with drawn shapes, so it will change once we have your photos and your answers.</p>
   </section>
 
   <section>

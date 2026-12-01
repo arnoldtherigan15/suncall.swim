@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Front and Back Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@300;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sand: #fbf9f4; --shell: #f3eee3; --paper: #fffdf8; --ink: #2a2621; --ink-2: #5e564c; --muted: #6f665b;
+  --line: #e2d8c6; --line-2: #d6cbb8; --ochre: #8e6c26; --ochre-deep: #7f6220;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --head: "Cormorant", Georgia, serif; --body: "Jost", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--sand); color: var(--ink); font: 16px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+h1, h2, h3 { font-family: var(--head); font-weight: 300; margin: 0; }
+.wrap { max-width: 1312px; margin: 0 auto; padding: 0 64px; }
+header.top { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.logo { display: grid; font: 500 18px/0.86 var(--head); letter-spacing: 2px; color: var(--ochre); }
+.proto { font-size: 13px; color: var(--muted); }
+
+.builder { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; padding: 40px 0 80px; align-items: start; }
+.stage-col { position: sticky; top: 16px; display: grid; gap: 14px; }
+.stage { position: relative; background: var(--shell); border-radius: 6px; aspect-ratio: 4 / 3.1; overflow: hidden; }
+.views { position: absolute; inset: 52px 16px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; perspective: 1400px; }
+.stage[data-view="front"] .views, .stage[data-view="back"] .views { grid-template-columns: 1fr; }
+.stage[data-view="front"] .side[data-side="back"], .stage[data-view="back"] .side[data-side="front"] { display: none; }
+.side { position: relative; display: grid; grid-template-rows: auto 1fr; min-height: 0; border-radius: 6px; transition: background .3s var(--ease); }
+.side-label { display: flex; justify-content: center; gap: 8px; align-items: center; font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); padding-bottom: 4px; }
+.side-label b { font-weight: 500; color: var(--ink); background: var(--paper); border-radius: 999px; padding: 1px 8px; letter-spacing: 0; text-transform: none; font-size: 12px; }
+.svgbox { position: relative; min-height: 0; }
+.side svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: manipulation; }
+.side svg.placing { cursor: crosshair; }
+.stage[data-view="both"] .side:hover { background: rgba(255, 253, 248, .55); }
+.flip { animation: flip .55s var(--ease); transform-origin: 50% 50%; }
+@keyframes flip { from { transform: rotateY(70deg); opacity: .2; } to { transform: none; opacity: 1; } }
+
+.stage-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; z-index: 2; }
+.seg { display: inline-flex; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.seg button { background: none; border: 0; border-radius: 999px; padding: 6px 14px; font-size: 14px; min-height: 34px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--sand); }
+.pill { background: var(--ink); color: var(--sand); border-radius: 999px; padding: 5px 12px; font-size: 13px; }
+
+.inset { position: absolute; right: 14px; bottom: 14px; width: 26%; aspect-ratio: 400 / 480; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 18px 4px 4px; display: none; z-index: 2; }
+.inset span { position: absolute; top: 3px; left: 0; right: 0; text-align: center; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+.stage[data-view="front"] .inset, .stage[data-view="back"] .inset { display: block; }
+.inset svg { width: 100%; height: 100%; pointer-events: none; }
+
+.hint { font-size: 14px; color: var(--ink-2); min-height: 22px; }
+.summary { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sum { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; font-size: 14px; }
+.sum h3 { font: 500 12px var(--body); letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.sum p { margin: 0; color: var(--ink-2); }
+.sum.empty p { color: var(--muted); font-style: italic; }
+
+.controls { display: grid; gap: 28px; }
+.controls > h1 { font-size: clamp(40px, 4vw, 56px); line-height: 1.05; color: var(--ochre); }
+.lede { margin: -12px 0 0; color: var(--ink-2); font-weight: 300; font-size: 17px; }
+.field { display: grid; gap: 10px; }
+.lbl { font-size: 13px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+.lbl em { font-style: normal; text-transform: none; letter-spacing: 0; color: var(--ink); font-weight: 400; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { border: 1px solid var(--line-2); border-radius: 999px; background: transparent; padding: 9px 16px; font-size: 14px; min-height: 44px; display: inline-flex; gap: 8px; align-items: center; transition: background .25s var(--ease), border-color .25s var(--ease); }
+.opt:hover { border-color: var(--ink); }
+.opt[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--sand); }
+.opt small { font-size: 11px; background: var(--ochre-deep); color: #fff; border-radius: 999px; padding: 1px 7px; }
+.sw { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--sand); padding: 0; box-shadow: 0 0 0 1px var(--line-2); background-size: cover; }
+.sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.sw.str { width: 36px; height: 36px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 52px; padding: 0 28px; border-radius: 28px; border: 0; background: var(--ink); color: var(--sand); font-weight: 500; }
+.btn.ghost { background: transparent; border: 1px solid var(--ink); color: var(--ink); height: 44px; padding: 0 18px; font-size: 14px; font-weight: 400; }
+.allow { font-size: 14px; color: var(--ink-2); background: var(--shell); border-radius: 6px; padding: 12px 16px; }
+:focus-visible { outline: 2px solid var(--ochre); outline-offset: 3px; }
+
+.nudge { display: none; background: var(--paper); border: 1px solid var(--ink); border-radius: 6px; padding: 16px; gap: 12px; }
+.nudge.on { display: grid; }
+.nudge p { margin: 0; }
+
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--sand); border-radius: 999px; padding: 10px 20px; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; max-width: calc(100% - 32px); text-align: center; z-index: 9; }
+.toast.on { opacity: 1; }
+
+/* How it is made */
+.made { border-top: 1px solid var(--line); padding: 56px 0 96px; display: grid; gap: 32px; }
+.made h2 { font-size: clamp(36px, 4vw, 52px); color: var(--ochre); line-height: 1.05; }
+.made > p { margin: 0; max-width: 680px; color: var(--ink-2); font-weight: 300; font-size: 17px; }
+.layers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.layer { background: var(--shell); border-radius: 6px; padding: 16px; display: grid; gap: 10px; align-content: start; }
+.layer svg { width: 100%; aspect-ratio: 1; }
+.layer h3 { font: 500 14px var(--body); }
+.layer p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.card { border: 1px solid var(--line); border-radius: 6px; padding: 24px; display: grid; gap: 10px; background: var(--paper); }
+.card h3 { font-size: 28px; }
+.card .big { font: 300 44px/1 var(--head); color: var(--ochre); }
+.card ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 15px; }
+.credit { font-size: 12px; color: var(--muted); }
+
+@media (max-width: 1100px) { .wrap { padding: 0 32px; } .builder { gap: 32px; } }
+@media (max-width: 900px) {
+  .wrap { padding: 0 20px; }
+  .builder { grid-template-columns: minmax(0, 1fr); padding-top: 0; gap: 20px; }
+  .stage-col { display: contents; }
+  .stage { margin: 0 -20px; }
+  .hint, .summary { padding: 0; }
+  .stage { position: sticky; top: 0; z-index: 3; border-radius: 0; aspect-ratio: auto; height: 50vh; }
+  .inset { width: 22%; }
+  .views { inset: 50px 8px 8px; }
+  .summary { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sum { padding: 8px 10px; font-size: 13px; }
+  .layers { grid-template-columns: 1fr 1fr; }
+  .compare { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .flip { animation: none; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="mono" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="5" intercept="-2.6"/>
+        <feFuncG type="linear" slope="5" intercept="-2.6"/>
+        <feFuncB type="linear" slope="5" intercept="-2.6"/>
+      </feComponentTransfer>
+    </filter>
+    <pattern id="grain" patternUnits="userSpaceOnUse" width="140" height="140">
+      <image href="fabrics/bi_stretch.jpg" width="140" height="140" preserveAspectRatio="none" filter="url(#mono)"/>
+    </pattern>
+    <linearGradient id="shadeV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".22"/>
+      <stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".28"/>
+    </linearGradient>
+    <radialGradient id="shadeR" cx=".38" cy=".35" r=".75">
+      <stop offset="0" stop-color="#fff" stop-opacity=".18"/>
+      <stop offset=".6" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".22"/>
+    </radialGradient>
+    <radialGradient id="pearl" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#f1eadc"/><stop offset="1" stop-color="#c9bba3"/>
+    </radialGradient>
+    <radialGradient id="gold" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#d6ad55"/><stop offset="1" stop-color="#8a6420"/>
+    </radialGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#cfe6f2"/><stop offset="1" stop-color="#8fb3c8"/>
+    </linearGradient>
+    <g id="prints"></g>
+  </defs>
+</svg>
+
+<header class="wrap top">
+  <span class="logo" aria-label="Suncall Swim"><span>SUN</span><span>CALL</span><span>SWIM</span></span>
+  <span class="proto">Preview · drawn shapes, not your real photos yet</span>
+</header>
+
+<main class="wrap">
+  <section class="builder">
+    <div class="stage-col">
+      <div class="stage" id="stage" data-view="both">
+        <div class="stage-top">
+          <div class="seg" role="group" aria-label="View">
+            <button type="button" data-view="front" aria-pressed="false">Front</button>
+            <button type="button" data-view="back" aria-pressed="false">Back</button>
+            <button type="button" data-view="both" aria-pressed="true">Both</button>
+          </div>
+          <span class="pill" id="pkgPill">Deluxe</span>
+        </div>
+        <div class="views">
+          <div class="side" data-side="front"><div class="side-label">Front <b id="cntFront">0</b></div><div class="svgbox" id="svgFront"></div></div>
+          <div class="side" data-side="back"><div class="side-label">Back <b id="cntBack">0</b></div><div class="svgbox" id="svgBack"></div></div>
+        </div>
+        <button type="button" class="inset" id="inset" aria-label="Show the other side"><span id="insetLabel">Back</span><div id="svgInset"></div></button>
+      </div>
+      <p class="hint" id="hint" aria-live="polite"></p>
+      <div class="summary">
+        <div class="sum" id="sumFront"><h3>Front</h3><p></p></div>
+        <div class="sum" id="sumBack"><h3>Back</h3><p></p></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <h1>Design your own bikini</h1>
+      <p class="lede">Design the front and the back. Pick a tool, then tap the bikini where you want it. Tap a piece again to remove it.</p>
+
+      <div class="field"><span class="lbl">Top <em id="topName"></em></span><div class="opts" id="tops"></div></div>
+      <div class="field"><span class="lbl">Bottom <em id="botName"></em></span><div class="opts" id="bottoms"></div></div>
+      <div class="field"><span class="lbl">Fabric <em id="fabName"></em></span><div class="row" id="fabrics"></div></div>
+      <div class="field"><span class="lbl">Strings <em id="strName"></em></span><div class="row" id="strings"></div></div>
+      <div class="field">
+        <span class="lbl">Add details <em id="toolName">Pick one, then tap the bikini</em></span>
+        <div class="opts" id="tools"></div>
+        <p class="allow" id="allow"></p>
+        <div class="row">
+          <button type="button" class="btn ghost" id="undo">Undo</button>
+          <button type="button" class="btn ghost" id="clearSide">Clear this side</button>
+        </div>
+      </div>
+      <div class="nudge" id="nudge" role="dialog" aria-labelledby="nudgeText">
+        <p id="nudgeText">You designed the front. The back of this bikini looks different. Do you want to add something there too?</p>
+        <div class="row"><button type="button" class="btn ghost" id="goBack">Show me the back</button><button type="button" class="btn ghost" id="skipBack">Add to bag as it is</button></div>
+      </div>
+      <div><button type="button" class="btn" id="addBag">Add to bag · IDR 1.500.000</button></div>
+    </div>
+  </section>
+
+  <section class="made" aria-labelledby="madeH">
+    <h2 id="madeH">How this preview is built</h2>
+    <p>Every piece is three layers stacked together. This is why the photographer only needs one photo of each shape and one of each fabric.</p>
+    <div class="layers" id="layers"></div>
+    <div class="compare">
+      <div class="card">
+        <h3>A · One photo per combination</h3>
+        <div class="big" id="countA"></div>
+        <ul>
+          <li>Most realistic: the real bikini in the real fabric.</li>
+          <li>Every new fabric or shape means a new photo of every combination, front and back.</li>
+          <li>Details still have to be placed on top, so the photos must line up exactly.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>B · Layers (this preview)</h3>
+        <div class="big" id="countB"></div>
+        <ul>
+          <li>Each shape is photographed once, front and back, in a plain light fabric, on the same canvas.</li>
+          <li>Each fabric is scanned once, flat. A new fabric is one scan.</li>
+          <li>Prints don't follow folds perfectly; looks close but slightly flatter than a real photo.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="credit">Fabric grain: "Bi-Stretch" by Poly Haven (CC0). Shapes, leopard and panthera prints are drawn placeholders until the real photos and scans arrive.</p>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = "http://www.w3.org/2000/svg";
+
+  // ---------- Data ----------
+  var FABRICS = [
+    { id: "seablue", name: "Seablue", c: "#1C93C7" },
+    { id: "butter", name: "Butter Yellow", c: "#EFD873" },
+    { id: "magenta", name: "Magenta", c: "#C8306F" },
+    { id: "purple", name: "Purple", c: "#7E4FA1" },
+    { id: "khaki", name: "Khaki", c: "#7B7650" },
+    { id: "taupe", name: "Taupe", c: "#8C7B6E" },
+    { id: "brown", name: "Brown", c: "#5A3A2A" },
+    { id: "black", name: "Black", c: "#1E1C1B" },
+    { id: "leopard", name: "Leopard", c: "#C89A5A", print: "leo" },
+    { id: "panthera", name: "Panthera", c: "#2B2724", print: "pan" }
+  ];
+  var STRINGS = [
+    { id: "match", name: "Match fabric" },
+    { id: "gold", name: "Gold", c: "#C9A452" },
+    { id: "cream", name: "Cream", c: "#EFE6D2" },
+    { id: "black", name: "Black", c: "#1E1C1B" },
+    { id: "sea", name: "Seablue", c: "#1C93C7" }
+  ];
+  var TOOLS = [
+    { id: "bead", name: "Pearl bead" },
+    { id: "stone", name: "Rhinestone", premium: true },
+    { id: "button", name: "Shell button", premium: true },
+    { id: "charm", name: "Charm" }
+  ];
+  var CHARMS_INCLUDED = 3;
+
+  function bow(x, y) {
+    return "M" + x + " " + y + " c-14 -12 -24 -2 -16 6 c6 4 12 0 16 -6 c4 6 10 10 16 6 c8 -8 -2 -18 -16 -6" +
+      " M" + x + " " + y + " c-3 10 -6 18 -10 28 M" + x + " " + y + " c3 10 6 18 10 28";
+  }
+
+  // Each shape: per side, fabric pieces (d), string paths, set places for charms (anchors), seam lines
+  var TOPS = {
+    triangle: {
+      name: "Triangle",
+      front: {
+        pieces: ["M152 66 C140 96 118 128 98 162 C130 170 166 170 194 164 C184 130 168 96 152 66 Z",
+                 "M248 66 C260 96 282 128 302 162 C270 170 234 170 206 164 C216 130 232 96 248 66 Z"],
+        strings: ["M24 176 C60 170 84 167 98 165 M194 166 C198 162 202 162 206 166 M302 165 C316 167 340 170 376 176",
+                  "M152 66 C158 44 170 24 182 4 M248 66 C242 44 230 24 218 4",
+                  "M24 176 C18 186 16 198 20 212 M376 176 C382 186 384 198 380 212"],
+        anchors: [[200, 168], [152, 72], [248, 72], [20, 212], [380, 212]]
+      },
+      back: {
+        pieces: [],
+        strings: ["M20 172 C120 156 280 156 380 172", bow(200, 160), "M200 22 C180 34 162 60 150 96 M200 22 C220 34 238 60 250 96", bow(200, 22)],
+        anchors: [[190, 188], [210, 188], [190, 50], [210, 50]],
+        note: "The back of the Triangle is strings only, so add charms on the bows."
+      }
+    },
+    bandeau: {
+      name: "Bandeau",
+      front: {
+        pieces: ["M70 96 C130 86 270 86 330 96 C336 120 336 146 330 168 C270 180 130 180 70 168 C64 146 64 120 70 96 Z"],
+        seams: ["M200 90 C194 112 206 134 198 156 C196 166 200 172 200 178", "M186 92 C190 110 184 140 190 176", "M214 92 C210 110 216 140 210 176"],
+        strings: [],
+        anchors: [[200, 134]]
+      },
+      back: {
+        pieces: ["M36 118 C90 112 150 112 186 115 L186 153 C150 150 90 150 36 156 C33 144 33 130 36 118 Z",
+                 "M364 118 C310 112 250 112 214 115 L214 153 C250 150 310 150 364 156 C367 144 367 130 364 118 Z"],
+        strings: ["M186 122 L214 136 M214 122 L186 136 M186 136 L214 150 M214 136 L186 150", bow(200, 118)],
+        anchors: [[190, 146], [210, 146]]
+      }
+    }
+  };
+  var BOTTOMS = {
+    isla: {
+      name: "Isla",
+      front: {
+        pieces: ["M84 268 C150 280 250 280 316 268 C318 290 312 308 300 320 C262 350 232 392 222 446 C208 452 192 452 178 446 C168 392 138 350 100 320 C88 308 82 290 84 268 Z"],
+        strings: ["M84 274 L66 282", bow(66, 282), "M316 274 L334 282", bow(334, 282)],
+        anchors: [[56, 310], [76, 310], [324, 310], [344, 310], [200, 284]]
+      },
+      back: {
+        pieces: ["M84 268 C150 282 250 282 316 268 C322 300 318 336 304 366 C284 412 246 446 206 456 C202 458 198 458 194 456 C154 446 116 412 96 366 C82 336 78 300 84 268 Z"],
+        seams: ["M200 282 C196 330 204 390 200 452"],
+        strings: ["M84 274 L66 282", bow(66, 282), "M316 274 L334 282", bow(334, 282)],
+        anchors: [[56, 310], [76, 310], [324, 310], [344, 310]]
+      }
+    },
+    capri: {
+      name: "Capri",
+      front: {
+        pieces: ["M70 256 C150 266 250 266 330 256 C334 290 326 318 310 334 C270 364 238 404 226 448 C210 454 190 454 174 448 C162 404 130 364 90 334 C74 318 66 290 70 256 Z"],
+        strings: [],
+        anchors: [[200, 270], [86, 272], [314, 272]]
+      },
+      back: {
+        pieces: ["M70 256 C150 268 250 268 330 256 C340 300 338 350 320 392 C300 430 254 458 200 462 C146 458 100 430 80 392 C62 350 60 300 70 256 Z"],
+        seams: ["M200 270 C200 330 200 400 200 460"],
+        strings: [],
+        anchors: [[200, 276]]
+      }
+    }
+  };
+
+  // ---------- State ----------
+  var S = { top: "triangle", bottom: "isla", fabric: "seablue", string: "match", tool: "bead", view: "both", active: "front", items: { front: [], back: [] }, history: [] };
+  var narrow = matchMedia("(max-width: 900px)");
+  if (narrow.matches) S.view = "front";
+
+  // ---------- Prints (drawn placeholders) ----------
+  function rng(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+  function makePrint(id, base, spot, centre, seed) {
+    var r = rng(seed), size = 150, out = "<pattern id='" + id + "' patternUnits='userSpaceOnUse' width='" + size + "' height='" + size + "'><rect width='" + size + "' height='" + size + "' fill='" + base + "'/>";
+    for (var i = 0; i < 13; i++) {
+      var cx = r() * size, cy = r() * size, rad = 9 + r() * 6, n = 3 + Math.floor(r() * 2), a0 = r() * 6.28, blobs = "";
+      blobs += "<circle cx='" + cx + "' cy='" + cy + "' r='" + (rad * 0.62) + "' fill='" + centre + "'/>";
+      for (var k = 0; k < n; k++) {
+        var a = a0 + k * (6.28 / n) + (r() - 0.5) * 0.6, bx = cx + Math.cos(a) * rad, by = cy + Math.sin(a) * rad;
+        blobs += "<ellipse cx='" + bx.toFixed(1) + "' cy='" + by.toFixed(1) + "' rx='" + (rad * (0.45 + r() * 0.2)).toFixed(1) + "' ry='" + (rad * 0.34).toFixed(1) + "' transform='rotate(" + (a * 57.3 + 90).toFixed(0) + " " + bx.toFixed(1) + " " + by.toFixed(1) + ")' fill='" + spot + "'/>";
+      }
+      for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) out += "<g transform='translate(" + dx * size + " " + dy * size + ")'>" + blobs + "</g>";
+    }
+    for (var j = 0; j < 22; j++) out += "<circle cx='" + (r() * size).toFixed(1) + "' cy='" + (r() * size).toFixed(1) + "' r='" + (1.2 + r() * 2).toFixed(1) + "' fill='" + spot + "'/>";
+    return out + "</pattern>";
+  }
+  document.querySelector("defs").insertAdjacentHTML("beforeend",
+    makePrint("leo", "#C89A5A", "#3A2414", "#B07E40", 7) + makePrint("pan", "#2B2724", "#4A4038", "#332D29", 11));
+
+  // ---------- Rendering ----------
+  function fab() { return FABRICS.filter(function (f) { return f.id === S.fabric; })[0]; }
+  function strColour() {
+    var s = STRINGS.filter(function (x) { return x.id === S.string; })[0];
+    return s.c || (fab().print ? "#3A2414" : fab().c);
+  }
+  function fabricFill(f) { return f.print ? "url(#" + f.print + ")" : f.c; }
+  function parts(side) { return [TOPS[S.top][side], BOTTOMS[S.bottom][side]]; }
+
+  var uid = 0;
+  function pieceSVG(d, f) {
+    var id = "cp" + (uid++);
+    return "<clipPath id='" + id + "'><path d='" + d + "'/></clipPath>" +
+      "<g clip-path='url(#" + id + ")'>" +
+        "<rect x='0' y='0' width='400' height='480' fill='" + fabricFill(f) + "'/>" +
+        "<rect x='0' y='0' width='400' height='480' fill='url(#grain)' style='mix-blend-mode:overlay' opacity='.55'/>" +
+        "<path d='" + d + "' fill='url(#shadeR)' style='mix-blend-mode:soft-light'/>" +
+        "<path d='" + d + "' fill='url(#shadeV)' style='mix-blend-mode:multiply' opacity='.9'/>" +
+        "<path d='" + d + "' fill='none' stroke='#000' stroke-opacity='.22' stroke-width='9' style='mix-blend-mode:multiply'/>" +
+        "<path d='" + d + "' fill='none' stroke='#fff' stroke-opacity='.35' stroke-width='9' stroke-dasharray='1.6 3.4' transform='translate(0 0)' style='mix-blend-mode:overlay'/>" +
+      "</g>" +
+      "<path d='" + d + "' fill='none' stroke='#000' stroke-opacity='.28' stroke-width='1'/>";
+  }
+  function stringSVG(d) {
+    var c = strColour();
+    return "<path d='" + d + "' fill='none' stroke='#000' stroke-opacity='.18' stroke-width='5.5' stroke-linecap='round' transform='translate(1 1.5)'/>" +
+      "<path d='" + d + "' fill='none' stroke='" + c + "' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/>" +
+      "<path d='" + d + "' fill='none' stroke='#fff' stroke-opacity='.3' stroke-width='1.2' stroke-linecap='round' transform='translate(-.6 -.6)'/>";
+  }
+  function itemSVG(it, i) {
+    var x = it.x, y = it.y, g = "<g data-i='" + i + "' class='item' transform='translate(" + x + " " + y + ")'>", sh = "<ellipse cx='1.2' cy='2.2' rx='6' ry='5' fill='#000' opacity='.22'/>";
+    if (it.t === "bead") g += sh + "<circle r='5.5' fill='url(#pearl)' stroke='#000' stroke-opacity='.18' stroke-width='.6'/>";
+    if (it.t === "stone") g += "<ellipse cx='.8' cy='1.6' rx='5' ry='4' fill='#000' opacity='.2'/><path d='M0 -5.5 L5 0 L0 5.5 L-5 0 Z' fill='url(#stone)' stroke='#fff' stroke-width='.6'/><path d='M-2 -2 L0 -5.5 L2 -2 Z' fill='#fff' opacity='.9'/>";
+    if (it.t === "button") g += sh + "<circle r='6.5' fill='#EFE5D3' stroke='#B9A98C' stroke-width='.8'/><circle cx='-1.8' r='1' fill='#8C7B6E'/><circle cx='1.8' r='1' fill='#8C7B6E'/>";
+    if (it.t === "charm") g += "<path d='M0 -4 L0 3' stroke='url(#gold)' stroke-width='1.4'/><ellipse cx='1' cy='12' rx='6' ry='4' fill='#000' opacity='.18'/><path d='M0 2 C-7 4 -8 12 -5 16 C-3 18 3 18 5 16 C8 12 7 4 0 2 Z' fill='url(#gold)' stroke='#7a5a1c' stroke-width='.6'/><path d='M0 4 L-3 15 M0 4 L0 16 M0 4 L3 15' stroke='#7a5a1c' stroke-width='.5' opacity='.7'/>";
+    return g + "<circle r='11' fill='transparent'/></g>";
+  }
+  function sideSVG(side, interactive) {
+    var f = fab(), body = "", strings = "", anchors = "", ps = parts(side);
+    ps.forEach(function (p) {
+      p.pieces.forEach(function (d) { body += pieceSVG(d, f); });
+      (p.seams || []).forEach(function (d) { body += "<path d='" + d + "' fill='none' stroke='#000' stroke-opacity='.16' stroke-width='1.4'/><path d='" + d + "' fill='none' stroke='#fff' stroke-opacity='.18' stroke-width='1' transform='translate(1.5 0)'/>"; });
+      p.strings.forEach(function (d) { strings += stringSVG(d); });
+      if (interactive && S.tool === "charm") p.anchors.forEach(function (a) { anchors += "<circle cx='" + a[0] + "' cy='" + a[1] + "' r='9' fill='rgba(255,253,248,.55)' stroke='#2A2621' stroke-width='1' stroke-dasharray='2 2'/>"; });
+    });
+    var items = S.items[side].map(itemSVG).join("");
+    return "<svg viewBox='0 0 400 480' xmlns='" + NS + "' data-side='" + side + "'" + (interactive ? " class='placing' role='img' aria-label='" + side + " of the bikini'" : " aria-hidden='true'") + ">" +
+      body + strings + anchors + items + "</svg>";
+  }
+
+  function render(flipSide) {
+    uid = 0;
+    $("svgFront").innerHTML = sideSVG("front", true);
+    $("svgBack").innerHTML = sideSVG("back", true);
+    var other = S.view === "back" ? "front" : "back";
+    $("svgInset").innerHTML = sideSVG(other, false);
+    $("insetLabel").textContent = other === "back" ? "Back" : "Front";
+    validate();
+    if (flipSide) {
+      var el = document.querySelector(".side[data-side='" + flipSide + "']");
+      el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip");
+    }
+    summary();
+  }
+
+  // Drop placements that no longer sit on the fabric or on a set place after a shape change
+  function validate() {
+    ["front", "back"].forEach(function (side) {
+      var before = S.items[side].length;
+      var anchors = [].concat.apply([], parts(side).map(function (p) { return p.anchors; }));
+      S.items[side] = S.items[side].filter(function (it) {
+        if (it.t === "charm") return anchors.some(function (a) { return a[0] === it.x && a[1] === it.y; });
+        return inFabric(side, it.x, it.y);
+      });
+      if (S.items[side].length !== before) {
+        $(side === "front" ? "svgFront" : "svgBack").innerHTML = sideSVG(side, true);
+        toast((before - S.items[side].length) + " detail(s) on the " + side + " didn't fit the new shape and were removed");
+      }
+    });
+  }
+  // Hit test on the shape geometry (works even when that side is hidden)
+  var ctx = document.createElement("canvas").getContext("2d");
+  function inFabric(side, x, y) {
+    return parts(side).some(function (p) { return p.pieces.some(function (d) { return ctx.isPointInPath(new Path2D(d), x, y); }); });
+  }
+
+  function summary() {
+    ["front", "back"].forEach(function (side) {
+      var list = S.items[side], counts = {}, el = $(side === "front" ? "sumFront" : "sumBack");
+      list.forEach(function (it) { counts[it.t] = (counts[it.t] || 0) + 1; });
+      var txt = TOOLS.filter(function (t) { return counts[t.id]; }).map(function (t) { return counts[t.id] + " × " + t.name.toLowerCase(); }).join(", ");
+      el.querySelector("p").textContent = txt || "Nothing added yet";
+      el.classList.toggle("empty", !txt);
+      $(side === "front" ? "cntFront" : "cntBack").textContent = list.length;
+    });
+    var charms = S.items.front.concat(S.items.back).filter(function (i) { return i.t === "charm"; }).length;
+    var premium = S.items.front.concat(S.items.back).some(function (i) { return i.t === "stone" || i.t === "button"; });
+    $("pkgPill").textContent = premium ? "Premium" : "Deluxe";
+    $("addBag").textContent = "Add to bag · IDR " + (premium ? "1.900.000" : "1.500.000");
+    $("allow").textContent = "Charms: " + charms + " of " + CHARMS_INCLUDED + " included (front and back together). " +
+      (premium ? "Rhinestones and shell buttons make this a Premium set." : "Pearl beads are unlimited in Deluxe.");
+    hint();
+  }
+
+  function hint() {
+    var side = S.view === "both" ? null : S.view, msg;
+    var back = TOPS[S.top].back;
+    if (S.tool === "charm") msg = "Charms go in set places: tap a dotted circle" + (S.view === "both" ? " on the front or the back." : ".");
+    else if ((side === "back" || S.view === "both") && !back.pieces.length) msg = back.note;
+    else msg = "Tap the fabric to add a " + TOOLS.filter(function (t) { return t.id === S.tool; })[0].name.toLowerCase() + (S.view === "both" ? ", on the front or the back." : ".");
+    $("hint").textContent = msg;
+  }
+
+  // ---------- Placement ----------
+  function onTap(e) {
+    var svg = e.target.closest("svg"); if (!svg || !svg.dataset.side) return;
+    var side = svg.dataset.side; S.active = side;
+    var hit = e.target.closest(".item");
+    if (hit) { S.history.push(JSON.stringify(S.items)); S.items[side].splice(+hit.dataset.i, 1); render(); toast("Removed"); return; }
+    var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    var p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    if (S.tool === "charm") {
+      var anchors = [].concat.apply([], parts(side).map(function (x) { return x.anchors; }));
+      var best = null, bd = 30;
+      anchors.forEach(function (a) { var d = Math.hypot(a[0] - p.x, a[1] - p.y); if (d < bd) { bd = d; best = a; } });
+      if (!best) { toast("Charms go on the dotted circles"); return; }
+      if (S.items[side].some(function (i) { return i.t === "charm" && i.x === best[0] && i.y === best[1]; })) { toast("There is already a charm there"); return; }
+      S.history.push(JSON.stringify(S.items));
+      S.items[side].push({ t: "charm", x: best[0], y: best[1] });
+    } else {
+      if (!inFabric(side, p.x, p.y)) {
+        toast(side === "back" && !TOPS[S.top].back.pieces.length && p.y < 230 ? TOPS[S.top].back.note : "Tap on the fabric to add it");
+        return;
+      }
+      S.history.push(JSON.stringify(S.items));
+      S.items[side].push({ t: S.tool, x: Math.round(p.x), y: Math.round(p.y) });
+    }
+    render();
+  }
+  $("svgFront").addEventListener("click", onTap);
+  $("svgBack").addEventListener("click", onTap);
+
+  // ---------- Controls ----------
+  function opts(el, list, key, html, after) {
+    el.innerHTML = list.map(function (x) { return html(x); }).join("");
+    el.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      S[key] = b.dataset.id;
+      [].forEach.call(el.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b); });
+      (after || function () {})(); render();
+    });
+  }
+  function pressed(key, id) { return "aria-pressed='" + (S[key] === id) + "'"; }
+  opts($("tops"), Object.keys(TOPS).map(function (k) { return { id: k, name: TOPS[k].name }; }), "top",
+    function (x) { return "<button type='button' class='opt' data-id='" + x.id + "' " + pressed("top", x.id) + ">" + x.name + "</button>"; }, labels);
+  opts($("bottoms"), Object.keys(BOTTOMS).map(function (k) { return { id: k, name: BOTTOMS[k].name }; }), "bottom",
+    function (x) { return "<button type='button' class='opt' data-id='" + x.id + "' " + pressed("bottom", x.id) + ">" + x.name + "</button>"; }, labels);
+  opts($("fabrics"), FABRICS, "fabric", function (x) {
+    var bg = x.print ? "background:" + (x.print === "leo" ? "radial-gradient(circle at 30% 35%, #3A2414 0 3px, transparent 4px), radial-gradient(circle at 70% 65%, #3A2414 0 3px, transparent 4px), #C89A5A" : "radial-gradient(circle at 30% 35%, #4A4038 0 3px, transparent 4px), radial-gradient(circle at 70% 65%, #4A4038 0 3px, transparent 4px), #2B2724") : "background:" + x.c;
+    return "<button type='button' class='sw' style='" + bg + "' data-id='" + x.id + "' " + pressed("fabric", x.id) + " aria-label='" + x.name + "' title='" + x.name + "'></button>";
+  }, labels);
+  opts($("strings"), STRINGS, "string", function (x) {
+    var bg = x.c ? "background:" + x.c : "background:conic-gradient(#1C93C7, #C8306F, #EFD873, #1C93C7)";
+    return "<button type='button' class='sw str' style='" + bg + "' data-id='" + x.id + "' " + pressed("string", x.id) + " aria-label='" + x.name + "' title='" + x.name + "'></button>";
+  }, labels);
+  opts($("tools"), TOOLS, "tool", function (x) {
+    return "<button type='button' class='opt' data-id='" + x.id + "' " + pressed("tool", x.id) + ">" + x.name + (x.premium ? " <small>Premium</small>" : "") + "</button>";
+  }, labels);
+  function labels() {
+    $("topName").textContent = TOPS[S.top].name; $("botName").textContent = BOTTOMS[S.bottom].name;
+    $("fabName").textContent = fab().name; $("strName").textContent = STRINGS.filter(function (s) { return s.id === S.string; })[0].name;
+    $("toolName").textContent = TOOLS.filter(function (t) { return t.id === S.tool; })[0].name;
+  }
+
+  function setView(v, animate) {
+    var prev = S.view; S.view = v; $("stage").dataset.view = v;
+    [].forEach.call(document.querySelectorAll(".seg button"), function (b) { b.setAttribute("aria-pressed", b.dataset.view === v); });
+    render(animate && prev !== v && v !== "both" ? v : null);
+  }
+  document.querySelector(".seg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setView(b.dataset.view, true); });
+  $("inset").addEventListener("click", function () { setView(S.view === "back" ? "front" : "back", true); });
+
+  // swipe left/right on phone to flip
+  var sx = null;
+  $("stage").addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
+  $("stage").addEventListener("touchend", function (e) {
+    if (sx === null || S.view === "both") return;
+    var dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 60) setView(S.view === "front" ? "back" : "front", true);
+  });
+
+  $("undo").addEventListener("click", function () { if (!S.history.length) return toast("Nothing to undo"); S.items = JSON.parse(S.history.pop()); render(); });
+  $("clearSide").addEventListener("click", function () {
+    var side = S.view === "both" ? S.active : S.view;
+    if (!S.items[side].length) return toast("The " + side + " is already empty");
+    S.history.push(JSON.stringify(S.items)); S.items[side] = []; render(); toast("Cleared the " + side);
+  });
+
+  $("addBag").addEventListener("click", function () {
+    if (S.items.front.length && !S.items.back.length && !$("nudge").classList.contains("on")) { $("nudge").classList.add("on"); $("goBack").focus(); return; }
+    $("nudge").classList.remove("on"); toast("Added to bag (preview only)");
+  });
+  $("goBack").addEventListener("click", function () { $("nudge").classList.remove("on"); setView(narrow.matches ? "back" : "both", true); window.scrollTo({ top: 0, behavior: "smooth" }); });
+  $("skipBack").addEventListener("click", function () { $("nudge").classList.remove("on"); toast("Added to bag (preview only)"); });
+
+  var tt;
+  function toast(m) { var t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove("on"); }, 2200); }
+
+  // ---------- How it is built ----------
+  function layers() {
+    var d = BOTTOMS[S.bottom].front.pieces[0], f = fab(), box = "viewBox='60 240 280 230'";
+    var white = { c: "#F4F1EA" };
+    var html = [
+      ["1 · Shape photo", "Each shape, front and back, in a plain light fabric. Gives the outline and the light and shadow.", "<svg " + box + ">" + pieceSVG(d, white) + "</svg>"],
+      ["2 · Fabric scan", "Each fabric photographed flat, once.", "<svg viewBox='0 0 140 140'><rect width='140' height='140' fill='" + fabricFill(f) + "'/><rect width='140' height='140' fill='url(#grain)' style='mix-blend-mode:overlay' opacity='.55'/></svg>"],
+      ["3 · Details", "Beads, charms and rhinestones are small cut-out photos, placed where the customer taps.", "<svg viewBox='-30 -30 60 60'>" + itemSVG({ t: "bead", x: -12, y: -8 }, 0) + itemSVG({ t: "stone", x: 10, y: -10 }, 1) + itemSVG({ t: "button", x: -8, y: 12 }, 2) + itemSVG({ t: "charm", x: 12, y: 4 }, 3) + "</svg>"],
+      ["= Preview", "The website puts the three together in the browser, for any fabric and shape.", "<svg " + box + ">" + pieceSVG(d, f) + "</svg>"]
+    ];
+    $("layers").innerHTML = html.map(function (h) { return "<div class='layer'>" + h[2] + "<h3>" + h[0] + "</h3><p>" + h[1] + "</p></div>"; }).join("");
+  }
+  var SHAPES = 9, FABS = 10; // 4 tops + 5 bottoms (client list), 10 fabrics
+  $("countA").textContent = (SHAPES * FABS * 2) + " photos";
+  $("countB").textContent = (SHAPES * 2 + FABS) + " photos";
+  [].forEach.call(document.querySelectorAll(".card ul"), function (ul, i) {
+    ul.insertAdjacentHTML("afterbegin", "<li>" + (i === 0 ? SHAPES + " shapes × " + FABS + " fabrics × front and back." : SHAPES + " shapes × front and back, plus " + FABS + " fabric scans.") + "</li>");
+  });
+
+  var baseRender = render;
+  render = function (f) { baseRender(f); layers(); };
+  $("stage").dataset.view = S.view;
+  [].forEach.call(document.querySelectorAll(".seg button"), function (b) { b.setAttribute("aria-pressed", b.dataset.view === S.view); });
+  labels(); render();
+})();
+</script>
+</body>
+</html>
