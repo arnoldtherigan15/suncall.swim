@@ -75,6 +75,8 @@ button.copy { font: inherit; font-size: .82rem; font-weight: 400; color: var(--o
 button.copy:hover { border-color: var(--ochre); }
 button.copy:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
 .note { font-size: .9rem; color: var(--muted); }
+.paid { display: inline-block; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; color: #2F5D3A; background: #E3EFE3; border: 1px solid #B9D3BB; border-radius: 999px; padding: 3px 12px; }
+.total .ok { color: #BFE0C2; }
 ul.clean { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; font-size: .95rem; }
 ul.clean li::marker { color: var(--ochre); }
 .sign { display: grid; gap: 2px; }
@@ -89,19 +91,20 @@ ul.clean li::marker { color: var(--ochre); }
 <div class="wrap">
   <header class="mast">
     <div class="logo" aria-label="Suncall Swim"><span>SUN CALL</span><span>SWIM</span></div>
-    <span class="label">Invoice</span>
+    <span class="paid">Paid</span>
   </header>
 
   <section>
     <div class="head">
       <div class="t">
-        <h1>Deposit to start</h1>
+        <h1>Deposit received</h1>
         <p class="muted">Suncall Swim online store · Simpler option</p>
       </div>
       <dl class="kv num">
         <dt>Invoice no.</dt><dd><b>INV-SCS-2026-001</b></dd>
         <dt>Date</dt><dd>26 November 2026</dd>
-        <dt>Due date</dt><dd><b>30 November 2026</b></dd>
+        <dt>Due date</dt><dd>30 November 2026</dd>
+        <dt>Status</dt><dd><b>Paid on 1 December 2026</b></dd>
         <dt>Reference</dt><dd><a href="../quotation/" style="color:var(--ochre)">Quotation Q-SCS-2026-001</a></dd>
       </dl>
     </div>
@@ -111,7 +114,7 @@ ul.clean li::marker { color: var(--ochre); }
     <div>
       <span class="label">Bill to</span>
       <p><b>Suncall Swim</b></p>
-      <p class="muted">Attn. Kalani</p>
+      <p class="muted">SUN CALL SWIM PT<br>Attn. Margaux and Kalani</p>
     </div>
     <div>
       <span class="label">From</span>
@@ -135,7 +138,7 @@ ul.clean li::marker { color: var(--ochre); }
           <tr class="due">
             <td>
               <b>Payment 1 of 3: deposit (40%)</b>
-              <p class="sub">Due before week 1. Work starts the week after it is received, on 1 December if paid by 30 November.</p>
+              <p class="sub">Received on 1 December 2026 by bank transfer. Work started on 2 December.</p>
             </td>
             <td class="r"><b>IDR 11.200.000</b></td>
           </tr>
@@ -144,9 +147,9 @@ ul.clean li::marker { color: var(--ochre); }
     </div>
     <div class="total">
       <div>
-        <span class="label">Amount due</span>
+        <span class="label">Amount paid</span>
         <span class="amt num">IDR 11.200.000</span>
-        <small>by 30 November 2026</small>
+        <small class="ok">Received 1 December 2026 · Balance on this invoice: IDR 0</small>
       </div>
     </div>
   </section>
@@ -162,27 +165,27 @@ ul.clean li::marker { color: var(--ochre); }
         <dt>Transfer note</dt><dd>INV-SCS-2026-001</dd>
       </dl>
     </div>
-    <p class="note">The price is net. Please cover any bank or transfer fees so that IDR 11.200.000 arrives in full. After transferring, send the proof of transfer by WhatsApp to +62 812-1457-4782.</p>
+    <p class="note">Received in full, thank you. The same account is used for the next two payments.</p>
   </section>
 
   <section>
     <h2>Payment schedule</h2>
     <div class="tablebox">
       <table>
-        <thead><tr><th>Payment</th><th>When</th><th class="r">Amount</th></tr></thead>
+        <thead><tr><th>Payment</th><th>When</th><th>Status</th><th class="r">Amount</th></tr></thead>
         <tbody>
-          <tr class="due"><td><b>1. Deposit (40%)</b></td><td>Before week 1</td><td class="r"><b>IDR 11.200.000</b></td></tr>
-          <tr class="dim"><td>2. Design approval (30%)</td><td>When you approve the final design</td><td class="r">IDR 8.400.000</td></tr>
-          <tr class="dim"><td>3. Launch (30%)</td><td>At launch on your domain</td><td class="r">IDR 8.400.000</td></tr>
+          <tr class="due"><td><b>1. Deposit (40%)</b></td><td>Before week 1</td><td><span class="paid">Paid 1 Dec</span></td><td class="r"><b>IDR 11.200.000</b></td></tr>
+          <tr class="dim"><td>2. Design approval (30%)</td><td>When you approve the final design</td><td>Upcoming</td><td class="r">IDR 8.400.000</td></tr>
+          <tr class="dim"><td>3. Launch (30%)</td><td>At launch on your domain</td><td>Upcoming</td><td class="r">IDR 8.400.000</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
   <section style="border-bottom:0">
-    <h2>After the deposit</h2>
+    <h2>What happens next</h2>
     <ul class="clean">
-      <li>Week 1: Shopify account set up, Xendit payments connected.</li>
+      <li>Week 1 (1–5 December): Shopify store set up, Xendit payments connected, shipping set up.</li>
       <li>The photo guide for your photographer, with a small test batch due on 10 December.</li>
       <li>Product photos and the final price list are due on 19 December. They are the one thing that can move the launch date.</li>
       <li>Monthly costs (Shopify, apps, domain) are paid by you directly to each provider and are not part of this invoice.</li>
